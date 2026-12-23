@@ -17,7 +17,8 @@ ROOT = Path(__file__).parent
 
 
 def test(cfg, names, demo):
-    market = data.demo_market() if demo else data.load(ROOT / cfg["database"])
+    market = data.demo_market() if demo else data.load(ROOT / cfg["database"], ROOT / cfg["members"],
+                                                         ROOT / cfg["price_fixes"])
     algos = {n: create(n) for n in names}  # fail early on a typo
     out = ROOT / cfg["results_dir"] / ("demo" if demo else "real")
     out.mkdir(parents=True, exist_ok=True)
@@ -48,7 +49,8 @@ def test(cfg, names, demo):
     print()
     if demo:
         print("*** DEMO MODE: random made-up prices. These numbers mean nothing. ***")
-    print(f"Scored {meta['start']} to {meta['end']}, {meta['stocks']} stocks\n")
+    print(f"Scored {meta['start']} to {meta['end']}, {meta['stocks']} stocks"
+          + ("" if demo else ", each traded only while it was in the Nifty 50") + "\n")
     fmt = {"return_pct": "{:.1f}", "cagr_pct": "{:.1f}", "sharpe": "{:.2f}",
            "max_drop_pct": "{:.1f}", "final_value": "{:,.0f}", "trades": "{:,}",
            "costs": "{:,.0f}", "accuracy_pct": "{:.1f}", "seconds": "{:.1f}"}
@@ -67,7 +69,8 @@ def main():
     a = p.parse_args()
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
     if a.command == "download":
-        data.download(cfg["tickers"], cfg["years"], ROOT / cfg["database"], cfg.get("benchmark"))
+        data.download(data.index_tickers(ROOT / cfg["members"]), cfg["years"], ROOT / cfg["database"],
+                      cfg.get("benchmark"), ROOT / cfg["extra_prices"])
     elif a.command == "list":
         print("\n".join(sorted(registry())))
     else:

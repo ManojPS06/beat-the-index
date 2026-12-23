@@ -1,12 +1,10 @@
 # beat-the-index
 
-**Can a trading algorithm beat simply buying and holding Nifty 50 stocks, once costs are included?**
+**Can a trading algorithm beat the Nifty 50, once costs are included?**
 
-This project replays about 10 years of daily prices one day at a time and lets each algorithm trade as if it were running live. Every algorithm gets the same data, the same rules and the same scorecard, from simple moving averages to machine learning.
+This project replays about 10 years of daily prices one day at a time and lets each algorithm trade as if it were running live. On every date, algorithms can only pick from the companies that were **really in the Nifty 50 on that date**, including ones that later collapsed, merged or were dropped.
 
-**Answer so far: no.** None of the five strategies beat simply holding the same stocks, on return or Sharpe ratio, and the two machine learning models lost money.
-
-Three rows did finish ahead of a Nifty 50 index fund, but that is not proof of skill. The stock list is recent, so it already favours companies that did well. See [Beating the index?](#beating-the-index)
+**Answer so far: no.** None of the five algorithms beat a Nifty 50 index fund, or a simple equal split across the same companies. Predicting tomorrow's direction with machine learning did worst of all.
 
 ## Results
 
@@ -14,32 +12,44 @@ Real prices from Yahoo Finance, scored from 28 Dec 2017 to 23 Dec 2026, starting
 
 | Algorithm | Total return | Yearly return | Sharpe | Max drop | Trades | Costs paid | Accuracy |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Buy and hold, same stocks (benchmark)** | **314.3%** | **17.1%** | **0.95** | **-37.7%** | 47 | ₹999 | – |
-| Moving average crossover | 251.9% | 15.0% | 0.93 | -39.0% | 15,478 | ₹1,06,485 | – |
-| Momentum | 241.6% | 14.7% | 0.80 | -42.6% | 1,386 | ₹1,55,126 | – |
-| **Nifty 50 index fund (benchmark)** | **167.9%** | **11.6%** | **0.82** | **-36.3%** | 1 | ₹999 | – |
-| Mean reversion | 71.4% | 6.2% | 0.40 | -42.0% | 29,782 | ₹8,75,377 | – |
-| Online logistic regression | -44.4% | -6.3% | -0.19 | -55.7% | 46,236 | ₹11,80,362 | 50.2% |
-| XGBoost | -77.7% | -15.4% | -0.63 | -80.4% | 29,511 | ₹16,33,306 | 51.0% |
+| **Equal split, same companies (benchmark)** | **200.3%** | **13.0%** | **0.83** | **-39.1%** | 872 | ₹5,918 | – |
+| **Nifty 50 index fund (benchmark)** | **168.3%** | **11.6%** | **0.82** | **-36.3%** | 1 | ₹999 | – |
+| Moving average crossover | 111.6% | 8.7% | 0.60 | -37.8% | 16,404 | ₹79,988 | – |
+| Momentum | 92.8% | 7.6% | 0.48 | -42.7% | 1,405 | ₹1,07,164 | – |
+| Mean reversion | 35.2% | 3.4% | 0.27 | -39.7% | 32,700 | ₹7,75,020 | – |
+| Online logistic regression | 0.1% | 0.0% | 0.12 | -47.8% | 45,564 | ₹16,70,158 | 50.2% |
+| XGBoost | -84.0% | -18.4% | -0.78 | -84.2% | 23,737 | ₹12,97,440 | 50.7% |
 
-- The machine learning models predicted the next day's direction about as well as a coin flip, and traded often enough to pay more in costs than the money they started with.
-- These returns are flattering. Please read [Limits](#limits) before quoting them.
+- The machine learning models predicted the next day's direction about as well as a coin flip, and traded so often that they paid more in costs than the money they started with.
+- Their results also depend on luck. With five different random seeds, logistic regression ended anywhere from -27% to +24%. XGBoost lost between 84% and 92% in every run. No seed came close to either benchmark.
+- The equal split earned more than the index fund, but with a similar Sharpe ratio and a deeper worst fall. It is a benchmark, not one of the algorithms.
 
-### Beating the index?
+### What the stock list was hiding
 
-There are two benchmarks, and they answer different questions:
+The first version of this project used a recent Nifty 50 list for every year. That looks harmless, but it lets algorithms buy tomorrow's winners before they became winners, and never hold the companies that failed. This is called survivorship bias. Same prices, same code, only the list changed:
 
-- **Buy and hold, same stocks:** money split equally across the stocks the algorithms can choose from, bought once and held. This is the fair test of an algorithm, because both sides have the same stock list.
-- **Nifty 50 index fund:** Nippon India ETF Nifty 50 BeES (`NIFTYBEES.NS`), bought once and held, under the same costs and dates. This is what an investor could really have bought. Algorithms never see or trade it.
+| Yearly return | Recent list | Real members on each date |
+|---|---:|---:|
+| Equal split | 17.5% | 13.0% |
+| Moving average crossover | 14.9% | 8.7% |
+| Momentum | 14.7% | 7.6% |
+| Mean reversion | 6.3% | 3.4% |
+| Nifty 50 index fund | 11.6% | 11.6% |
 
-Doing nothing with today's stock list returned 17.1% a year, against 11.6% for the index fund. No algorithm was involved, so that gap comes from which stocks are on the list and from weighting them equally. Moving average and momentum started with the same advantage and still finished behind holding.
+With the recent list, moving average and momentum seemed to beat the index fund. With the real one, neither did. Trent shows why: it joined the index in September 2024, after its price had already risen about 24 times since 2017.
+
+### The two benchmarks
+
+- **Nifty 50 index fund:** Nippon India ETF Nifty 50 BeES (`NIFTYBEES.NS`), bought once and held. This is what an investor could really have bought. Algorithms never see or trade it.
+- **Equal split, same companies (`buy_hold`):** money split equally across the index members, and split again only when the members change. This separates an algorithm's choices from the effect of simply owning these companies.
 
 ## How the replay works
 
 1. At each day's close, the algorithm sees prices up to that day and nothing later.
 2. It returns portfolio weights: how much of the money to put in each stock.
 3. The trade happens at the **next** day's open, and costs are charged.
-4. Models that learn may update or retrain, using only what they have seen so far.
+4. A company that leaves the index is sold at that day's open, or at its last price if it stopped trading. Index changes are announced in advance, so algorithms know the next day's members.
+5. Models that learn may update or retrain, using only what they have seen so far.
 
 The first 252 trading days are warm-up and are not scored. There is no short selling, and spare money stays in cash earning nothing. An automated test changes future prices and checks that earlier results stay the same, to catch look-ahead mistakes.
 
@@ -48,7 +58,7 @@ The first 252 trading days are warm-up and are not scored. There is no short sel
 | Name | Idea | During the replay |
 |---|---|---|
 | `nifty_50_etf` | Buy a Nifty 50 index fund and hold it (benchmark row, added automatically) | Fixed |
-| `buy_hold` | Split money equally, then do nothing | Fixed |
+| `buy_hold` | Split money equally, trade only when the index members change | Fixed |
 | `ma_crossover` | Hold stocks whose 50-day average is above their 200-day average | Fixed rule |
 | `momentum` | Every 21 trading days, hold the 10 best performers of the last 126 | Fixed rule |
 | `mean_reversion` | Buy stocks well below their 20-day average, sell when they recover | Fixed rule |
@@ -87,7 +97,7 @@ python run.py list                             # names of all algorithms
 python -m pytest                               # automated tests
 ```
 
-Demo mode uses random prices, so its numbers mean nothing. Stocks, costs and other settings are in `config.yaml`.
+Demo mode uses random prices, so its numbers mean nothing. Costs and other settings are in `config.yaml`, and the dated list of index members is in `members/nifty50.csv`.
 
 ## Add an algorithm
 
@@ -102,16 +112,19 @@ class MyIdea(Algorithm):
     def on_day(self, view):              # view.close: (days so far, stocks)
         if len(view.close) < 2:
             return None                  # None = keep the current portfolio
-        return equal_weight(view.close[-1] > view.close[-2])
+        return equal_weight((view.close[-1] > view.close[-2]) & view.member)
 ```
+
+`view.member` marks the companies in the index at the next open. Holding anything else is refused.
 
 ## Project layout
 
 ```
 algorithms/    one file per family of strategies
+members/       who was in the Nifty 50 on each date, and where that comes from
 bench/         replay engine, data download, scorecard
 tests/         automated tests
-config.yaml    stocks, dates, costs
+config.yaml    dates, costs, file locations
 run.py         terminal commands
 ```
 
@@ -119,13 +132,13 @@ Each run saves `summary.csv`, `equity.csv` and `meta.json` in `results/`, so a U
 
 ## Limits
 
-- **Survivorship bias:** it uses a recent list of Nifty 50 members, so companies that dropped out are missing and every return looks better than it would have been.
-- **Newer listings:** some stocks have short histories. Buy-and-hold buys only those available on its first day.
+- **Index list:** rebuilt from NSE announcements by an independent project and checked against a second one. It is not official data. See [members/SOURCES.md](members/SOURCES.md). The list must be updated by hand when the index changes.
+- **HDFC Ltd:** no longer on Yahoo, so its prices are included in this repository, without dividends.
 - **Simplified trading:** fractional shares, no slippage and no taxes.
 - **Timing gap:** the models predict close-to-close moves but trade at the next open.
-- **Part-day price:** the results above were run during market hours, so the final day is not a true closing price.
-- **XGBoost varies between runs:** its total return ranged from about -78% to -91% across random seeds, library versions and price downloads. It lost heavily every time.
-- **Price data errors:** Yahoo does not fully adjust Trent for its 2026 bonus issue or Tata Motors for its 2025 demerger, so both show a false one-day fall. Correcting them moved the buy-and-hold and rule-based returns by about 12 percentage points or less and did not change their ranking. Two days with wrong index fund prices (19 and 20 December 2019) are detected and ignored.
+- **Machine learning results vary:** they shift with random seeds, library versions and small price changes, so your numbers for those two rows will differ.
+- **Price data errors:** Yahoo shows false one-day falls for Tata Motors (2025 demerger) and Trent (2026 bonus issue). They are corrected using `members/price_fixes.csv`. Two days with wrong index fund prices (19 and 20 December 2019) are detected and ignored. All 77 companies were compared with NSE prices, and no other large errors were found.
+- **Missing sessions:** Yahoo has no prices for a few special weekend sessions, and the final day above is a part-day price.
 - **Sharpe ratio:** uses a risk-free rate of 0%.
 - **Settings:** chosen before the run and not tuned to improve these results, but still chosen with today's knowledge of markets.
 

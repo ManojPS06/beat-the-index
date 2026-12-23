@@ -16,6 +16,7 @@ class Algorithm:
         """Called after each day's close.
 
         view.close / view.open : arrays (days so far, stocks), past only
+        view.member            : True for stocks in the index at the next open; only these may be held
         view.live              : True once decisions start to count
         Return portfolio weights (one per stock, >= 0, sum <= 1),
         or None to leave the portfolio as it is.

@@ -41,6 +41,7 @@ class Predictor(Algorithm):
         if len(c) < 21:
             return None
         x = features(c)
+        x[~view.member] = np.nan  # learn from and predict index members only
         usable = np.isfinite(x).all(1)
         if self.prev is not None:
             move = c[-1] / c[-2] - 1

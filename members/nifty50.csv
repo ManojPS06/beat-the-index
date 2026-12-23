@@ -1,0 +1,79 @@
+ticker,start,end,company
+ACC.NS,2015-01-01,2017-09-29,ACC Ltd.
+ADANIENT.NS,2022-09-30,,Adani Enterprises Ltd.
+ADANIPORTS.NS,2015-09-28,,Adani Ports and Special Economic Zone Ltd.
+AMBUJACEM.NS,2015-01-01,2018-04-02,Ambuja Cements Ltd.
+APOLLOHOSP.NS,2022-03-31,,Apollo Hospitals Enterprise Ltd.
+ASIANPAINT.NS,2015-01-01,,Asian Paints Ltd.
+AUROPHARMA.NS,2016-04-01,2018-04-02,Aurobindo Pharma Ltd.
+AXISBANK.NS,2015-01-01,,Axis Bank Ltd.
+BAJAJ-AUTO.NS,2015-01-01,,Bajaj Auto Ltd.
+BAJAJFINSV.NS,2018-04-02,,Bajaj Finserv Ltd.
+BAJFINANCE.NS,2017-09-29,,Bajaj Finance Ltd.
+BANKBARODA.NS,2015-01-01,2017-09-29,Bank of Baroda
+BEL.NS,2024-09-30,,Bharat Electronics Ltd.
+BHARTIARTL.NS,2015-01-01,,Bharti Airtel Ltd.
+BHEL.NS,2015-01-01,2017-03-31,Bharat Heavy Electricals Ltd.
+BOSCHLTD.NS,2015-05-29,2018-04-02,Bosch Ltd.
+BPCL.NS,2015-01-01,2025-03-28,Bharat Petroleum Corporation Ltd.
+BRITANNIA.NS,2019-03-29,2025-03-28,Britannia Industries Ltd.
+BSE.NS,2026-09-30,,BSE Ltd.
+CIPLA.NS,2015-01-01,,Cipla Ltd.
+COALINDIA.NS,2015-01-01,,Coal India Ltd.
+DIVISLAB.NS,2020-09-25,2024-09-30,Divi's Laboratories Ltd.
+DRREDDY.NS,2015-01-01,,Dr. Reddy's Laboratories Ltd.
+EICHERMOT.NS,2016-04-01,,Eicher Motors Ltd.
+ETERNAL.NS,2025-03-28,,Eternal Ltd.
+GAIL.NS,2015-01-01,2021-03-31,GAIL (India) Ltd.
+GRASIM.NS,2015-01-01,2017-05-26,Grasim Industries Ltd.
+GRASIM.NS,2018-04-02,,Grasim Industries Ltd.
+HCLTECH.NS,2015-01-01,,HCL Technologies Ltd.
+HDFC.NS,2015-01-01,2023-07-13,Housing Development Finance Corporation Ltd.
+HDFCBANK.NS,2015-01-01,,HDFC Bank Ltd.
+HDFCLIFE.NS,2020-07-09,,HDFC Life Insurance Company Ltd.
+HEROMOTOCO.NS,2015-01-01,2025-09-30,Hero MotoCorp Ltd.
+HINDALCO.NS,2015-01-01,,Hindalco Industries Ltd.
+HINDPETRO.NS,2017-09-29,2019-03-29,Hindustan Petroleum Corporation Ltd.
+HINDUNILVR.NS,2015-01-01,,Hindustan Unilever Ltd.
+ICICIBANK.NS,2015-01-01,,ICICI Bank Ltd.
+IDEA.NS,2015-03-27,2017-03-31,Idea Cellular Ltd.
+INDIGO.NS,2025-09-30,,InterGlobe Aviation Ltd.
+INDUSINDBK.NS,2015-01-01,2025-09-30,IndusInd Bank Ltd.
+INDUSTOWER.NS,2016-04-01,2020-09-25,Bharti Infratel Ltd.
+INFY.NS,2015-01-01,,Infosys Ltd.
+IOC.NS,2017-03-31,2022-03-31,Indian Oil Corporation Ltd.
+ITC.NS,2015-01-01,,ITC Ltd.
+JIOFIN.NS,2025-03-28,,Jio Financial Services Ltd.
+JSWSTEEL.NS,2018-09-28,,JSW Steel Ltd.
+KOTAKBANK.NS,2015-01-01,,Kotak Mahindra Bank Ltd.
+LT.NS,2015-01-01,,Larsen & Toubro Ltd.
+LTM.NS,2023-07-13,2024-09-30,LTIMindtree Ltd.
+LUPIN.NS,2015-01-01,2018-09-28,Lupin Ltd.
+M&M.NS,2015-01-01,,Mahindra & Mahindra Ltd.
+MARUTI.NS,2015-01-01,,Maruti Suzuki India Ltd.
+MAXHEALTH.NS,2025-09-30,,Max Healthcare Institute Ltd.
+NESTLEIND.NS,2019-09-27,,Nestle India Ltd.
+NTPC.NS,2015-01-01,,NTPC Ltd.
+ONGC.NS,2015-01-01,,Oil & Natural Gas Corporation Ltd.
+POWERGRID.NS,2015-01-01,,Power Grid Corporation of India Ltd.
+RELIANCE.NS,2015-01-01,,Reliance Industries Ltd.
+SAMMAANCAP.NS,2017-03-31,2019-09-27,Indiabulls Housing Finance Ltd.
+SBILIFE.NS,2020-09-25,,SBI Life Insurance Company Ltd.
+SBIN.NS,2015-01-01,,State Bank of India
+SHREECEM.NS,2020-03-19,2022-09-30,Shree Cement Ltd.
+SHRIRAMFIN.NS,2024-03-28,,Shriram Finance Ltd.
+SUNPHARMA.NS,2015-01-01,,Sun Pharmaceutical Industries Ltd.
+TATACONSUM.NS,2021-03-31,,Tata Consumer Products Ltd.
+TATAPOWER.NS,2015-01-01,2017-09-29,Tata Power Co. Ltd.
+TATASTEEL.NS,2015-01-01,,Tata Steel Ltd.
+TCS.NS,2015-01-01,,Tata Consultancy Services Ltd.
+TECHM.NS,2015-01-01,,Tech Mahindra Ltd.
+TITAN.NS,2018-04-02,,Titan Company Ltd.
+TMPV.NS,2015-01-01,,Tata Motors Passenger Vehicles Ltd.
+TRENT.NS,2024-09-30,,Trent Ltd.
+ULTRACEMCO.NS,2015-01-01,,UltraTech Cement Ltd.
+UPL.NS,2017-09-29,2024-03-28,UPL Ltd.
+VEDL.NS,2017-05-26,2020-07-09,Vedanta Ltd.
+WIPRO.NS,2015-01-01,2026-09-30,Wipro Ltd.
+YESBANK.NS,2015-03-27,2020-03-19,Yes Bank Ltd.
+ZEEL.NS,2015-01-01,2020-09-25,Zee Entertainment Enterprises Ltd.

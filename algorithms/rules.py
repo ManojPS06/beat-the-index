@@ -5,13 +5,14 @@ from bench.algorithm import Algorithm, equal_weight
 
 
 class BuyHold(Algorithm):
+    """Split money equally across the index, then only trade when its members change."""
     name = "buy_hold"
-    done = False
+    members = None
 
     def on_day(self, view):
-        if view.live and not self.done:
-            self.done = True
-            return equal_weight(np.isfinite(view.close[-1]))
+        if view.live and not np.array_equal(self.members, view.member):
+            self.members = view.member
+            return equal_weight(np.isfinite(view.close[-1]) & view.member)
 
 
 class MovingAverageCrossover(Algorithm):
@@ -22,7 +23,7 @@ class MovingAverageCrossover(Algorithm):
         c = view.close
         if len(c) < self.slow:
             return None
-        return equal_weight(c[-self.fast:].mean(0) > c[-self.slow:].mean(0))
+        return equal_weight((c[-self.fast:].mean(0) > c[-self.slow:].mean(0)) & view.member)
 
 
 class Momentum(Algorithm):
@@ -39,7 +40,7 @@ class Momentum(Algorithm):
             self.wait -= 1
             return None
         self.wait = self.every - 1
-        ret = c[-1] / c[-1 - self.lookback] - 1
+        ret = np.where(view.member, c[-1] / c[-1 - self.lookback] - 1, np.nan)
         order = np.argsort(np.where(np.isfinite(ret), -ret, np.inf))[:self.top]
         mask = np.zeros(len(ret), bool)
         mask[order] = np.isfinite(ret[order])
@@ -62,4 +63,5 @@ class MeanReversion(Algorithm):
         if self.held is None:
             self.held = np.zeros(c.shape[1], bool)
         self.held = (self.held & (z < 0)) | (z < self.entry)
+        self.held &= view.member
         return equal_weight(self.held)
