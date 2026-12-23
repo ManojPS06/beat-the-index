@@ -22,18 +22,27 @@ def test(cfg, names, demo):
     out = ROOT / cfg["results_dir"] / ("demo" if demo else "real")
     out.mkdir(parents=True, exist_ok=True)
     rows, curves = [], {}
-    for name, algo in algos.items():
-        print(f"running {name} ...", flush=True)
-        r = run(algo, market, cfg["cash"], cfg["cost_rate"], cfg["warmup_days"])
+
+    def add(name, algo, prices):
+        r = run(algo, prices, cfg["cash"], cfg["cost_rate"], cfg["warmup_days"])
         curves[name] = r.equity
         rows.append({"algorithm": name, **score(r.equity, cfg["risk_free_rate"]),
                      "final_value": r.equity.iloc[-1], "trades": r.trades,
                      "costs": r.costs, "accuracy_pct": r.accuracy, "seconds": r.seconds})
+
+    for name, algo in algos.items():
+        print(f"running {name} ...", flush=True)
+        add(name, algo, market)
+    if not demo and cfg.get("benchmark"):
+        index = data.load_benchmark(ROOT / cfg["database"], market.close.index, cfg["warmup_days"])
+        if index is not None:
+            add("nifty_50_etf", create("buy_hold"), index)
     table = pd.DataFrame(rows).sort_values("sharpe", ascending=False)
     table.to_csv(out / "summary.csv", index=False)
     pd.DataFrame(curves).to_csv(out / "equity.csv", index_label="date")
-    meta = {"demo": demo, "start": str(r.equity.index[0].date()),
-            "end": str(r.equity.index[-1].date()), "stocks": market.close.shape[1], "config": cfg}
+    dates = market.close.index[cfg["warmup_days"]:]
+    meta = {"demo": demo, "start": str(dates[0].date()),
+            "end": str(dates[-1].date()), "stocks": market.close.shape[1], "config": cfg}
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
 
     print()
@@ -58,7 +67,7 @@ def main():
     a = p.parse_args()
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
     if a.command == "download":
-        data.download(cfg["tickers"], cfg["years"], ROOT / cfg["database"])
+        data.download(cfg["tickers"], cfg["years"], ROOT / cfg["database"], cfg.get("benchmark"))
     elif a.command == "list":
         print("\n".join(sorted(registry())))
     else:
