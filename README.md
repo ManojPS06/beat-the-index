@@ -1,28 +1,35 @@
 # beat-the-index
 
-**Can a trading algorithm beat the Nifty 50, once costs are included?**
+**Do more complex trading algorithms do better? Can any of them beat the Nifty 50, once costs are included?**
 
-This project replays about 10 years of daily prices one day at a time and lets each algorithm trade as if it were running live. On every date, algorithms can only pick from the companies that were **really in the Nifty 50 on that date**, including ones that later collapsed, merged or were dropped.
+This is a study of how algorithms of rising complexity would have performed if run live. It replays about 10 years of daily prices one day at a time and lets each algorithm trade as if it were running live. On every date, algorithms can only pick from the companies that were **really in the Nifty 50 on that date**, including ones that later collapsed, merged or were dropped.
 
-**Answer so far: no.** None of the five algorithms beat a Nifty 50 index fund, or a simple equal split across the same companies. Predicting tomorrow's direction with machine learning did worst of all.
+**Answer so far: no.** None of the five algorithms beat a Nifty 50 index fund, or simply holding the same companies with no algorithm. Predicting tomorrow's direction with machine learning did worst of all.
 
 ## Results
 
 Real prices from Yahoo Finance, scored from 28 Dec 2017 to 23 Dec 2026, starting with ₹10,00,000. Cost is 0.1% per trade.
 
+**Algorithms, simplest first**
+
 | Algorithm | Total return | Yearly return | Sharpe | Max drop | Trades | Costs paid | Accuracy |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Equal split, same companies (benchmark)** | **200.3%** | **13.0%** | **0.83** | **-39.1%** | 872 | ₹5,918 | – |
-| **Nifty 50 index fund (benchmark)** | **168.3%** | **11.6%** | **0.82** | **-36.3%** | 1 | ₹999 | – |
 | Moving average crossover | 111.6% | 8.7% | 0.60 | -37.8% | 16,404 | ₹79,988 | – |
 | Momentum | 92.8% | 7.6% | 0.48 | -42.7% | 1,405 | ₹1,07,164 | – |
 | Mean reversion | 35.2% | 3.4% | 0.27 | -39.7% | 32,700 | ₹7,75,020 | – |
 | Online logistic regression | 0.1% | 0.0% | 0.12 | -47.8% | 45,564 | ₹16,70,158 | 50.2% |
 | XGBoost | -84.0% | -18.4% | -0.78 | -84.2% | 23,737 | ₹12,97,440 | 50.7% |
 
+**Reference lines, for comparison only**
+
+| Reference | Total return | Yearly return | Sharpe | Max drop | Trades | Costs paid | Accuracy |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| No algorithm (same companies) | 200.3% | 13.0% | 0.83 | -39.1% | 872 | ₹5,918 | – |
+| Nifty 50 index fund | 168.3% | 11.6% | 0.82 | -36.3% | 1 | ₹999 | – |
+
 - The machine learning models predicted the next day's direction about as well as a coin flip, and traded so often that they paid more in costs than the money they started with.
-- Their results also depend on luck. With five different random seeds, logistic regression ended anywhere from -27% to +24%. XGBoost lost between 84% and 92% in every run. No seed came close to either benchmark.
-- The equal split earned more than the index fund, but with a similar Sharpe ratio and a deeper worst fall. It is a benchmark, not one of the algorithms.
+- Their results also depend on luck. With five different random seeds, logistic regression ended anywhere from -27% to +24%. XGBoost lost between 84% and 92% in every run. No seed came close to either reference line.
+- Holding the same companies with no algorithm earned more than the index fund, but with a similar Sharpe ratio and a deeper worst fall. It is a control for the study, not one of the algorithms.
 
 ### What the stock list was hiding
 
@@ -30,7 +37,7 @@ The first version of this project used a recent Nifty 50 list for every year. Th
 
 | Yearly return | Recent list | Real members on each date |
 |---|---:|---:|
-| Equal split | 17.5% | 13.0% |
+| No algorithm | 17.5% | 13.0% |
 | Moving average crossover | 14.9% | 8.7% |
 | Momentum | 14.7% | 7.6% |
 | Mean reversion | 6.3% | 3.4% |
@@ -38,10 +45,10 @@ The first version of this project used a recent Nifty 50 list for every year. Th
 
 With the recent list, moving average and momentum seemed to beat the index fund. With the real one, neither did. Trent shows why: it joined the index in September 2024, after its price had already risen about 24 times since 2017.
 
-### The two benchmarks
+### The two reference lines
 
 - **Nifty 50 index fund:** Nippon India ETF Nifty 50 BeES (`NIFTYBEES.NS`), bought once and held. This is what an investor could really have bought. Algorithms never see or trade it.
-- **Equal split, same companies (`buy_hold`):** money split equally across the index members, and split again only when the members change. This separates an algorithm's choices from the effect of simply owning these companies.
+- **No algorithm, same companies (`buy_hold`):** money split equally across the index members, and split again only when the members change. This separates an algorithm's choices from the effect of simply owning these companies.
 
 ## How the replay works
 
@@ -57,8 +64,8 @@ The first 252 trading days are warm-up and are not scored. There is no short sel
 
 | Name | Idea | During the replay |
 |---|---|---|
-| `nifty_50_etf` | Buy a Nifty 50 index fund and hold it (benchmark row, added automatically) | Fixed |
-| `buy_hold` | Split money equally, trade only when the index members change | Fixed |
+| `nifty_50_etf` | Buy a Nifty 50 index fund and hold it | Reference line |
+| `buy_hold` | No algorithm: split money equally, trade only when the index members change | Reference line |
 | `ma_crossover` | Hold stocks whose 50-day average is above their 200-day average | Fixed rule |
 | `momentum` | Every 21 trading days, hold the 10 best performers of the last 126 | Fixed rule |
 | `mean_reversion` | Buy stocks well below their 20-day average, sell when they recover | Fixed rule |
@@ -107,7 +114,8 @@ Create a file in `algorithms/`. It is picked up automatically.
 from bench.algorithm import Algorithm, equal_weight
 
 class MyIdea(Algorithm):
-    name = "my_idea"
+    name, title = "my_idea", "My idea"
+    kind, level = "My algorithms", 10    # heading and position in the results
 
     def on_day(self, view):              # view.close: (days so far, stocks)
         if len(view.close) < 2:
@@ -122,7 +130,7 @@ class MyIdea(Algorithm):
 ```
 algorithms/    one file per family of strategies
 members/       who was in the Nifty 50 on each date, and where that comes from
-bench/         replay engine, data download, scorecard
+bench/         replay engine, data download, scorecard, terminal display
 tests/         automated tests
 config.yaml    dates, costs, file locations
 run.py         terminal commands

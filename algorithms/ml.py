@@ -23,6 +23,7 @@ def features(close):
 class Predictor(Algorithm):
     """Predicts P(stock closes higher tomorrow); holds those above the threshold."""
     threshold = 0.52
+    kind = "Machine learning"
 
     def __init__(self):
         self.prev = None      # yesterday's features
@@ -67,7 +68,7 @@ class Predictor(Algorithm):
 
 class OnlineLogistic(Predictor):
     """Updates a little from every new day."""
-    name = "online_logistic"
+    name, title, level = "online_logistic", "Logistic regression", 4
 
     def __init__(self):
         super().__init__()
@@ -85,7 +86,7 @@ class OnlineLogistic(Predictor):
 
 class XGBoost(Predictor):
     """Retrains every quarter on everything seen so far."""
-    name = "xgboost"
+    name, title, level = "xgboost", "XGBoost", 5
     retrain_every, min_days = 63, 100
 
     def __init__(self):

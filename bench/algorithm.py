@@ -5,7 +5,10 @@ _REGISTRY = {}
 
 
 class Algorithm:
-    name = None  # set a name to register the class
+    name = None   # set a name to register the class; also used after --algo
+    title = None  # shown in the results; defaults to name
+    kind = "Other"  # heading it is listed under in the results
+    level = 99    # complexity, simplest first
 
     def __init_subclass__(cls, **kw):
         super().__init_subclass__(**kw)

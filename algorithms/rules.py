@@ -6,7 +6,8 @@ from bench.algorithm import Algorithm, equal_weight
 
 class BuyHold(Algorithm):
     """Split money equally across the index, then only trade when its members change."""
-    name = "buy_hold"
+    name, title = "buy_hold", "No algorithm (same companies)"
+    kind, level = "reference", 0
     members = None
 
     def on_day(self, view):
@@ -16,7 +17,8 @@ class BuyHold(Algorithm):
 
 
 class MovingAverageCrossover(Algorithm):
-    name = "ma_crossover"
+    name, title = "ma_crossover", "Moving average crossover"
+    kind, level = "Fixed rules", 1
     fast, slow = 50, 200
 
     def on_day(self, view):
@@ -28,7 +30,8 @@ class MovingAverageCrossover(Algorithm):
 
 class Momentum(Algorithm):
     """Every month, hold the 10 best performers of the last six months."""
-    name = "momentum"
+    name, title = "momentum", "Momentum"
+    kind, level = "Fixed rules", 2
     lookback, every, top = 126, 21, 10
     wait = 0
 
@@ -49,7 +52,8 @@ class Momentum(Algorithm):
 
 class MeanReversion(Algorithm):
     """Buy a stock well below its 20-day average, sell when it recovers."""
-    name = "mean_reversion"
+    name, title = "mean_reversion", "Mean reversion"
+    kind, level = "Fixed rules", 3
     window, entry = 20, -1.5
     held = None
 
